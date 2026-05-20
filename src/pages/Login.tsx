@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { authService } from '../services/auth'
 import { FiMail, FiLock, FiEye, FiEyeOff, FiShield } from 'react-icons/fi'
 import { useNavigate } from 'react-router-dom'
 
@@ -16,25 +17,19 @@ export default function Login() {
     setIsLoading(true)
 
     try {
-      const response = await fetch('http://localhost:8000/api/auth/login/', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      })
-
-      const data = await response.json()
-
-      if (response.ok) {
+      const data = await authService.login(email, password)
+      if (data?.token) {
         await login(data.token)
-        // Redirect to dashboard after successful login
-        navigate('/dashboard')   // <- change this to your dashboard route
+        navigate('/dashboard', { replace: true })
       } else {
-        throw new Error(data.error || 'Login failed')
+        throw new Error('Login failed')
       }
-    } catch (error: any) {
-      console.error('Login error:', error)
+    } catch (error: unknown) {
+      const axiosErr = error as { response?: { data?: { error?: string } }; message?: string }
+      const msg =
+        axiosErr?.response?.data?.error ||
+        (error instanceof Error ? error.message : 'Login failed')
+      console.error('Login error:', msg)
     } finally {
       setIsLoading(false)
     }

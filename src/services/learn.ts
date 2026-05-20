@@ -62,7 +62,16 @@ export type Category = {
   updated_by_name?: string | null
 }
 
-const getList = <T>(path: string) => api.get(`${base}/${path}/`).then(r => r.data as T)
+function unwrapList<T>(data: T[] | { results?: T[] }): T[] {
+  if (Array.isArray(data)) return data
+  if (data && Array.isArray((data as { results?: T[] }).results)) {
+    return (data as { results: T[] }).results
+  }
+  return []
+}
+
+const getList = <T>(path: string) =>
+  api.get(`${base}/${path}/`).then((r) => unwrapList<T>(r.data))
 const create = <T>(path: string, data: any) => api.post(`${base}/${path}/`, data).then(r => r.data as T)
 const update = <T>(path: string, id: string, data: any) => api.patch(`${base}/${path}/${id}/`, data).then(r => r.data as T)
 const remove = (path: string, id: string) => api.delete(`${base}/${path}/${id}/`).then(r => r.data)

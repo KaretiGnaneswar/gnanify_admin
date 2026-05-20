@@ -16,6 +16,37 @@ import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { getRoleDisplayName } from '../utils/roles'
 
+function buildSsoUrl(baseUrl: string) {
+  const token = localStorage.getItem('auth_token')
+  if (!token) return baseUrl
+  return `${baseUrl.replace(/\/$/, '')}?token=${encodeURIComponent(token)}`
+}
+
+function PlatformLinks() {
+  const beta = import.meta.env.VITE_BETA_URL || 'http://localhost:5173'
+  const learn = import.meta.env.VITE_LEARN_URL || 'http://localhost:3001'
+  const contributor = import.meta.env.VITE_CONTRIBUTOR_STUDIO_URL || 'http://localhost:5174'
+  const links = [
+    { label: 'Main App (Beta)', href: buildSsoUrl(beta) },
+    { label: 'Learn', href: buildSsoUrl(learn) },
+    { label: 'Contributor Studio', href: buildSsoUrl(contributor) },
+  ]
+  return (
+    <div className="px-4 py-3 border-t border-gray-200 space-y-1">
+      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-3">Apps</p>
+      {links.map((l) => (
+        <a
+          key={l.label}
+          href={l.href}
+          className="block px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 rounded-lg"
+        >
+          {l.label} →
+        </a>
+      ))}
+    </div>
+  )
+}
+
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: FiHome },
   { name: 'Users', href: '/users', icon: FiUsers },
@@ -71,8 +102,8 @@ export default function Layout() {
               )
             })}
           </nav>
+          <PlatformLinks />
           <div className="border-t border-gray-200 p-4 space-y-3">
-            {/* User Info */}
             {user && (
               <div className="flex items-center px-3 py-2 text-sm text-gray-600">
                 <FiUser className="mr-3 h-5 w-5" />
@@ -119,8 +150,8 @@ export default function Layout() {
               )
             })}
           </nav>
+          <PlatformLinks />
           <div className="border-t border-gray-200 p-4 space-y-3">
-            {/* User Info */}
             {user && (
               <div className="flex items-center px-3 py-2 text-sm text-gray-600">
                 <FiUser className="mr-3 h-5 w-5" />

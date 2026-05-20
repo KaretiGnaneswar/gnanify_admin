@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { FiUsers, FiBookOpen, FiFileText, FiCode, FiTrendingUp, FiClock } from 'react-icons/fi'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts'
-import { usersService } from '../services/users'
-import { coursesService } from '../services/courses'
-import { blogsService } from '../services/blogs'
+import { analyticsService } from '../services/analytics'
 import { categoriesService } from '../services/learn'
 import type { Category } from '../services/learn'
 import AnalyticsSection from '../components/features/learn/AnalyticsSection'
@@ -42,26 +40,20 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     try {
       setError(null)
-      const [usersRes, coursesRes, blogsCount, learnRes] = await Promise.allSettled([
-        usersService.list(),
-        coursesService.list(),
-        blogsService.count(),
+      const [statsRes, learnRes] = await Promise.allSettled([
+        analyticsService.getStats(),
         categoriesService.list(),
       ])
 
-      const totalUsers = usersRes.status === 'fulfilled' ? usersRes.value.length : 0
-      const totalCourses = coursesRes.status === 'fulfilled' ? (Array.isArray(coursesRes.value) ? coursesRes.value.length : 0) : 0
-      const totalBlogs = blogsCount.status === 'fulfilled' ? Number(blogsCount.value) : 0
+      const totals = statsRes.status === 'fulfilled' ? statsRes.value.totals : null
       const categories = learnRes.status === 'fulfilled' && Array.isArray(learnRes.value) ? learnRes.value : []
 
       setStats(prev => ({
         ...prev,
-        totalUsers,
-        totalCourses,
-        totalBlogs,
-        // No problems API available yet
-        totalProblems: 0,
-        // Backend doesn’t expose active/new today; keep as 0 for now
+        totalUsers: totals?.users ?? 0,
+        totalCourses: totals?.courses ?? 0,
+        totalBlogs: totals?.blogs ?? 0,
+        totalProblems: totals?.problems ?? 0,
         activeUsers: 0,
         newUsersToday: 0,
       }))

@@ -23,7 +23,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-const API_BASE = import.meta.env?.VITE_API_BASE || 'http://localhost:8000/api'
+const API_BASE = import.meta.env?.VITE_API_BASE || 'http://127.0.0.1:8000/api'
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -62,9 +62,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else {
         throw new Error('Failed to fetch user profile')
       }
-    } catch (error: any) {
-      setError(error.message || 'Login failed')
-      throw error
+    } catch (error: unknown) {
+      const axiosErr = error as { response?: { data?: { error?: string } } }
+      const msg =
+        axiosErr?.response?.data?.error ||
+        (error instanceof Error ? error.message : 'Login failed')
+      setError(msg)
+      throw new Error(msg)
     } finally {
       setLoading(false)
     }
@@ -107,6 +111,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     initializeAuth()
+
+    const onAuthChanged = () => {
+      const token = localStorage.getItem('auth_token')
+      if (token) {
+        fetchUserProfile(token).then((userData) => {
+          if (userData && userData.role === 'admin') setUser(userData)
+          else {
+            setUser(null)
+            localStorage.removeItem('auth_token')
+          }
+        })
+      } else {
+        setUser(null)
+      }
+    }
+    window.addEventListener('auth:changed', onAuthChanged)
+    return () => window.removeEventListener('auth:changed', onAuthChanged)
   }, [])
 
   return (

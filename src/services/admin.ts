@@ -10,7 +10,7 @@ export const adminService = {
     return res.data
   },
   async unblockUser(userId: string | number) {
-    const res = await api.post(`/auth/users/${userId}/unblock/`)
+    const res = await api.post(`/auth/unblock/${userId}/`)
     return res.data
   },
   async getUserDetail(userId: string | number) {

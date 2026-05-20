@@ -44,13 +44,18 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
           </div>
           <div className="space-y-2">
             <button
-              onClick={() => window.location.href = '/'}
+              onClick={() => {
+                window.location.href = import.meta.env.VITE_BETA_URL || 'http://localhost:5173'
+              }}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-colors"
             >
               Go to Main App
             </button>
             <button
-              onClick={() => window.location.href = '/contributor-studio'}
+              onClick={() => {
+                window.location.href =
+                  import.meta.env.VITE_CONTRIBUTOR_STUDIO_URL || 'http://localhost:5174'
+              }}
               className="w-full bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg transition-colors"
             >
               Go to Contributor Studio
